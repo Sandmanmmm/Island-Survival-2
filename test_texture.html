@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Grass Texture Loading</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="info">Testing grass texture loading...</div>
+    <script>
+        // Simple test to load and display the texture
+        const textureLoader = new THREE.TextureLoader();
+        
+        textureLoader.load(
+            'textures/grass_blades.png',
+            (texture) => {
+                document.getElementById('info').innerHTML = `
+                    <h2>SUCCESS: Texture loaded!</h2>
+                    <p>Texture size: ${texture.image.width}x${texture.image.height}</p>
+                    <p>Format: ${texture.format}</p>
+                    <img src="textures/grass_blades.png" style="border: 1px solid #ccc; background: checkerboard;">
+                `;
+                console.log('Texture loaded successfully:', texture);
+            },
+            (progress) => {
+                console.log('Loading progress:', progress);
+            },
+            (error) => {
+                document.getElementById('info').innerHTML = `<h2>ERROR: Failed to load texture!</h2><p>${error}</p>`;
+                console.error('Failed to load texture:', error);
+            }
+        );
+    </script>
+</body>
+</html>

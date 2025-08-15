@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Rocky Texture Generator</title>
+</head>
+<body>
+    <canvas id="rockyCanvas" width="512" height="512" style="border:1px solid #ccc;"></canvas>
+    <br>
+    <button onclick="generateRockyTexture()">Generate Rocky Texture</button>
+    <button onclick="downloadTexture()">Download PNG</button>
+
+    <script>
+        const canvas = document.getElementById('rockyCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        function generateRockyTexture() {
+            const width = canvas.width;
+            const height = canvas.height;
+            const imageData = ctx.createImageData(width, height);
+            const data = imageData.data;
+            
+            // Generate rocky texture with noise patterns
+            for (let y = 0; y < height; y++) {
+                for (let x = 0; x < width; x++) {
+                    const index = (y * width + x) * 4;
+                    
+                    // Multi-octave noise for rocky appearance
+                    let noise = 0;
+                    let amplitude = 1;
+                    let frequency = 0.01;
+                    
+                    for (let octave = 0; octave < 6; octave++) {
+                        noise += Math.sin(x * frequency) * Math.cos(y * frequency) * amplitude;
+                        noise += Math.sin((x + y) * frequency * 0.7) * amplitude * 0.5;
+                        amplitude *= 0.6;
+                        frequency *= 2.1;
+                    }
+                    
+                    // Normalize noise to 0-1
+                    noise = (noise + 2) / 4;
+                    noise = Math.max(0, Math.min(1, noise));
+                    
+                    // Add crackling pattern for rock-like appearance
+                    const crackPattern = Math.sin(x * 0.05) * Math.sin(y * 0.05);
+                    const detailNoise = Math.sin(x * 0.3) * Math.cos(y * 0.25) * 0.1;
+                    
+                    // Combine patterns
+                    let intensity = noise + crackPattern * 0.2 + detailNoise;
+                    intensity = Math.max(0, Math.min(1, intensity));
+                    
+                    // Rock color palette - grays and browns
+                    const baseGray = 80 + intensity * 80; // 80-160 range
+                    const warmth = Math.sin(x * 0.02 + y * 0.03) * 15; // Warm/cool variation
+                    
+                    const r = Math.floor(baseGray + warmth);
+                    const g = Math.floor(baseGray + warmth * 0.8);
+                    const b = Math.floor(baseGray + warmth * 0.6);
+                    
+                    data[index] = Math.max(0, Math.min(255, r));     // R
+                    data[index + 1] = Math.max(0, Math.min(255, g)); // G
+                    data[index + 2] = Math.max(0, Math.min(255, b)); // B
+                    data[index + 3] = 255; // A
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+        }
+        
+        function downloadTexture() {
+            const link = document.createElement('a');
+            link.download = 'rocky.png';
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+        
+        // Generate initial texture
+        generateRockyTexture();
+    </script>
+</body>
+</html>

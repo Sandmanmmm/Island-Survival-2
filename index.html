@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Island Survival 3D</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- Day/Night Overlay -->
+    <div id="dayNightOverlay"></div>
+    
+    <!-- Weather Effects -->
+    <div id="weatherOverlay">
+        <div class="rain" id="rainEffect"></div>
+    </div>
+    
+    <!-- Event Notification -->
+    <div id="eventNotification"></div>
+    <div id="windIndicator">🌬️ Strong Winds</div>
+    
+    <!-- HUD Overlay -->
+    <div id="hud">
+        <div class="resource">
+            <span class="resource-icon wood-icon"></span>
+            <span>Wood: <span id="woodCount">0</span></span>
+        </div>
+        <div class="resource">
+            <span class="resource-icon stone-icon"></span>
+            <span>Stone: <span id="stoneCount">0</span></span>
+        </div>
+        <div class="resource">
+            <span class="resource-icon food-icon"></span>
+            <span>Food: <span id="foodCount">0</span></span>
+        </div>
+        
+        <div style="margin-top: 20px;">
+            <div class="stat">
+                <span class="stat-icon hunger-icon"></span>
+                <div class="stat-bar">
+                    <div class="stat-fill hunger-fill" id="hungerBar" style="width: 100%"></div>
+                    <div class="stat-text">Hunger: <span id="hungerValue">100</span>%</div>
+                </div>
+            </div>
+            <div class="stat">
+                <span class="stat-icon energy-icon"></span>
+                <div class="stat-bar">
+                    <div class="stat-fill energy-fill" id="energyBar" style="width: 100%"></div>
+                    <div class="stat-text">Energy: <span id="energyValue">100</span>%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Time Display -->
+    <div id="timeDisplay">
+        <span id="timeText">6:00 AM</span>
+    </div>
+    
+    <!-- Controls Info -->
+    <div id="controls">
+        <h3>Controls:</h3>
+        <div>WASD/Arrows - Move</div>
+        <div>Mouse - Look Around</div>
+        <div>Click/E - Gather</div>
+        <div>F - Eat Food</div>
+        <div>R - Rest (Skip Time)</div>
+        <div>Shift - Run/Sprint</div>
+        <div id="swimmingControls" style="display: none;">
+            <div style="color: #4CAF50; margin-top: 10px;">🏊 Swimming:</div>
+            <div>Space - Swim Up</div>
+            <div>Shift (hold) - Dive Down</div>
+        </div>
+    </div>
+    
+    <!-- Crosshair -->
+    <div id="crosshair"></div>
+    
+    <!-- Interaction Prompt -->
+    <div id="interactPrompt">Click or press E to gather</div>
+    
+    <!-- Resting Indicator -->
+    <div id="restingIndicator">Resting... 💤</div>
+    
+    <!-- Game Over Screen -->
+    <div id="gameOver">
+        <h2>☠️ You Died!</h2>
+        <p id="deathReason">You ran out of energy!</p>
+        <p>Days Survived: <span id="daysSurvived">0</span></p>
+        <button onclick="resetGame()">Try Again</button>
+    </div>
+    
+    <!-- Instructions -->
+    <div id="instructions">
+        <h2>🏝️ Island Survival</h2>
+        <p><strong>Survive the dynamic island!</strong></p>
+        <p>Gather resources, manage hunger/energy, face weather events.</p>
+        <p><strong>🏊 New: Swim into the ocean to explore!</strong></p>
+        <br>
+        <p><strong>🌧️ Weather Events:</strong> Rain, wind, and more!</p>
+        <p><strong>📦 Random Events:</strong> Find crates, mushrooms appear!</p>
+        <br>
+        <p><strong>WASD/Arrows</strong> - Move | <strong>Mouse</strong> - Look</p>
+        <p><strong>Click/E</strong> - Gather | <strong>F</strong> - Eat | <strong>R</strong> - Rest</p>
+        <p><strong>Space</strong> - Swim Up | <strong>Shift</strong> - Run/Dive</p>
+        <button onclick="startGame()">Start Game</button>
+    </div>
+    
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Tree Textures -->
+    <script src="textures/tree_textures.js"></script>
+    
+    <!-- Game Modules -->
+    <script src="js/gameState.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/resources.js"></script>
+    <script src="js/weather.js"></script>
+    <script src="js/events.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

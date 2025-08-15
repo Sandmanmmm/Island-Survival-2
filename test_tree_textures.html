@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Tree Textures</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="textures/tree_textures.js"></script>
+</head>
+<body>
+    <div id="info">Testing tree texture functions...</div>
+    <script>
+        try {
+            console.log('Testing createBarkTexture function...');
+            if (typeof createBarkTexture === 'function') {
+                const barkTexture = createBarkTexture('palm');
+                console.log('Bark texture created:', barkTexture);
+                document.getElementById('info').innerHTML += '<p>✅ createBarkTexture works</p>';
+            } else {
+                throw new Error('createBarkTexture function not found');
+            }
+            
+            console.log('Testing createLeafTexture function...');
+            if (typeof createLeafTexture === 'function') {
+                const leafTexture = createLeafTexture('palm');
+                console.log('Leaf texture created:', leafTexture);
+                document.getElementById('info').innerHTML += '<p>✅ createLeafTexture works</p>';
+            } else {
+                throw new Error('createLeafTexture function not found');
+            }
+            
+            document.getElementById('info').innerHTML += '<p><strong>✅ All texture functions loaded successfully!</strong></p>';
+        } catch (error) {
+            console.error('Error testing texture functions:', error);
+            document.getElementById('info').innerHTML += `<p>❌ Error: ${error.message}</p>`;
+        }
+    </script>
+</body>
+</html>

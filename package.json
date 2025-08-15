@@ -1,0 +1,34 @@
+{
+  "name": "island-survival-3d",
+  "version": "1.0.0",
+  "description": "A dynamic 3D survival game built with Three.js",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx http-server -p 8080 -c-1",
+    "dev": "npx http-server -p 8080 -c-1 -o",
+    "build": "echo 'This is a client-side only game, no build step required'",
+    "serve": "python -m http.server 8080"
+  },
+  "keywords": [
+    "game",
+    "3d",
+    "threejs",
+    "survival",
+    "javascript",
+    "webgl"
+  ],
+  "author": "Island Survival Team",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "."
+  },
+  "homepage": "index.html"
+}
