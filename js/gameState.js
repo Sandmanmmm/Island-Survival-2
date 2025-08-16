@@ -96,3 +96,6 @@ function gameOver(reason) {
     document.getElementById('daysSurvived').textContent = daysAlive;
     document.getElementById('gameOver').style.display = 'block';
 }
+
+// Make gameState globally available
+window.gameState = gameState;

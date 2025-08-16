@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JavaScript Error Detector</title>
+    <style>
+        body { margin: 0; background: #000; color: #0f0; font-family: monospace; padding: 20px; }
+        .error { color: #f00; }
+        .success { color: #0f0; }
+        .warning { color: #ff0; }
+        pre { white-space: pre-wrap; }
+        #output { max-height: 400px; overflow-y: auto; border: 1px solid #333; padding: 10px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>🔍 JavaScript Error Detection & THREE.js Testing</h1>
+    <div id="output"></div>
+    <canvas id="testCanvas" width="300" height="200" style="border: 1px solid #333; display: block; margin: 10px 0;"></canvas>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        const output = document.getElementById('output');
+        
+        function log(message, type = 'normal') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type === 'error' ? 'error' : type === 'success' ? 'success' : type === 'warning' ? 'warning' : '';
+            output.innerHTML += `<div class="${className}">[${timestamp}] ${message}</div>`;
+            output.scrollTop = output.scrollHeight;
+            console.log(message);
+        }
+        
+        // Capture all JavaScript errors
+        window.addEventListener('error', (event) => {
+            log(`❌ JavaScript Error: ${event.message}`, 'error');
+            log(`   File: ${event.filename}:${event.lineno}:${event.colno}`, 'error');
+            log(`   Stack: ${event.error ? event.error.stack : 'No stack trace'}`, 'error');
+        });
+        
+        // Capture unhandled promise rejections
+        window.addEventListener('unhandledrejection', (event) => {
+            log(`❌ Unhandled Promise Rejection: ${event.reason}`, 'error');
+        });
+        
+        // Override console methods to capture output
+        const originalConsole = {
+            log: console.log,
+            warn: console.warn,
+            error: console.error
+        };
+        
+        console.log = function(...args) {
+            originalConsole.log.apply(console, args);
+            log('LOG: ' + args.join(' '));
+        };
+        
+        console.warn = function(...args) {
+            originalConsole.warn.apply(console, args);
+            log('WARN: ' + args.join(' '), 'warning');
+        };
+        
+        console.error = function(...args) {
+            originalConsole.error.apply(console, args);
+            log('ERROR: ' + args.join(' '), 'error');
+        };
+        
+        log('🚀 Error detection initialized');
+        
+        // Test basic THREE.js
+        try {
+            log('🧪 Testing basic THREE.js...');
+            if (typeof THREE === 'undefined') {
+                throw new Error('THREE.js not loaded');
+            }
+            log('✅ THREE.js is available', 'success');
+            
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, 300/200, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('testCanvas') });
+            
+            const geometry = new THREE.BoxGeometry();
+            const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const cube = new THREE.Mesh(geometry, material);
+            scene.add(cube);
+            
+            camera.position.z = 5;
+            renderer.render(scene, camera);
+            
+            log('✅ Basic THREE.js scene rendered successfully', 'success');
+            
+        } catch (error) {
+            log(`❌ THREE.js test failed: ${error.message}`, 'error');
+            log(`   Stack: ${error.stack}`, 'error');
+        }
+        
+        // Now test our game modules
+        log('📦 Testing game module loading...');
+        
+        async function testGameModules() {
+            try {
+                // Load gameState first
+                log('Loading gameState.js...');
+                await import('./js/gameState.js');
+                log('✅ gameState.js loaded', 'success');
+                log(`   window.gameState exists: ${!!window.gameState}`, window.gameState ? 'success' : 'error');
+                
+                // Load scene.js
+                log('Loading scene.js...');
+                await import('./js/scene.js');
+                log('✅ scene.js loaded', 'success');
+                
+                // Wait for scene modules to be ready
+                log('Waiting for scene modules...');
+                let attempts = 0;
+                while (!window.initScene && attempts < 50) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    attempts++;
+                }
+                
+                if (!window.initScene) {
+                    throw new Error('initScene function not available after 5 seconds');
+                }
+                
+                log('✅ initScene function is available', 'success');
+                
+                // Try to initialize the scene
+                log('Calling initScene()...');
+                await window.initScene();
+                
+                log('✅ Scene initialization completed', 'success');
+                log(`   window.scene exists: ${!!window.scene}`, window.scene ? 'success' : 'error');
+                log(`   window.camera exists: ${!!window.camera}`, window.camera ? 'success' : 'error');
+                log(`   window.renderer exists: ${!!window.renderer}`, window.renderer ? 'success' : 'error');
+                
+                if (window.scene) {
+                    log(`   Scene children count: ${window.scene.children.length}`, 'success');
+                }
+                
+                // Test render function
+                if (window.render) {
+                    log('Testing render function...');
+                    window.render();
+                    log('✅ Render function called successfully', 'success');
+                } else {
+                    log('❌ Render function not available', 'error');
+                }
+                
+            } catch (error) {
+                log(`❌ Game module test failed: ${error.message}`, 'error');
+                log(`   Stack: ${error.stack}`, 'error');
+            }
+        }
+        
+        // Run the test after a short delay
+        setTimeout(testGameModules, 1000);
+        
+        log('🔄 Starting tests in 1 second...');
+    </script>
+</body>
+</html>

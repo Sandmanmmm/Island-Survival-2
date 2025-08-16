@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #222;
+            color: #fff;
+        }
+        .status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background: #2d5a2d;
+        }
+        .error {
+            background: #5a2d2d;
+        }
+    </style>
+</head>
+<body>
+    <h1>Island Survival - Module Debug Test</h1>
+    <div id="results"></div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Initialize minimal gameState
+        window.gameState = {
+            player: { height: 2 },
+            world: { islandRadius: 20 },
+            time: { current: 0.5 }
+        };
+        
+        const results = document.getElementById('results');
+        
+        function addResult(message, isSuccess = true) {
+            const div = document.createElement('div');
+            div.className = `status ${isSuccess ? 'success' : 'error'}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+        
+        async function testModules() {
+            try {
+                addResult('Starting module tests...');
+                
+                // Test constants module
+                try {
+                    const constants = await import('./js/modules/constants.js');
+                    addResult(`✅ Constants loaded - WATER_LEVEL: ${constants.WATER_LEVEL}`);
+                } catch (e) {
+                    addResult(`❌ Constants failed: ${e.message}`, false);
+                }
+                
+                // Test scene-core module
+                try {
+                    const sceneCore = await import('./js/modules/scene-core.js');
+                    addResult('✅ Scene-core loaded');
+                    
+                    // Test initialization
+                    await sceneCore.initScene();
+                    addResult('✅ Scene initialized');
+                    
+                    // Check if globals are set
+                    if (sceneCore.scene && sceneCore.camera && sceneCore.renderer) {
+                        addResult('✅ Scene objects created successfully');
+                    } else {
+                        addResult('❌ Scene objects missing', false);
+                    }
+                } catch (e) {
+                    addResult(`❌ Scene-core failed: ${e.message}`, false);
+                    console.error('Scene-core error:', e);
+                }
+                
+                // Test other modules
+                const moduleTests = [
+                    'terrain', 'lighting', 'water', 'grass', 'skybox', 'biomes'
+                ];
+                
+                for (const moduleName of moduleTests) {
+                    try {
+                        await import(`./js/modules/${moduleName}.js`);
+                        addResult(`✅ ${moduleName} loaded`);
+                    } catch (e) {
+                        addResult(`❌ ${moduleName} failed: ${e.message}`, false);
+                    }
+                }
+                
+            } catch (error) {
+                addResult(`❌ Test failed: ${error.message}`, false);
+                console.error('Test error:', error);
+            }
+        }
+        
+        // Start tests
+        testModules();
+    </script>
+</body>
+</html>

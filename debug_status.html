@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Status - Island Survival</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #222;
+            color: #fff;
+        }
+        .debug-panel {
+            background: #333;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 4px solid #00ff00;
+        }
+        .error { border-left-color: #ff0000; }
+        .warning { border-left-color: #ffaa00; }
+        pre { 
+            background: #111;
+            padding: 10px;
+            overflow-x: auto;
+            border-radius: 3px;
+        }
+        #console-output {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        button:hover { background: #005a9e; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Island Survival Debug Status</h1>
+    
+    <div class="debug-panel">
+        <h3>System Status</h3>
+        <div id="system-status">Loading...</div>
+    </div>
+
+    <div class="debug-panel">
+        <h3>Module Status</h3>
+        <div id="module-status">Loading...</div>
+    </div>
+
+    <div class="debug-panel">
+        <h3>Scene Status</h3>
+        <div id="scene-status">Loading...</div>
+    </div>
+
+    <div class="debug-panel">
+        <h3>Game State</h3>
+        <div id="game-state">Loading...</div>
+    </div>
+
+    <div class="debug-panel">
+        <h3>Console Output</h3>
+        <button onclick="clearConsole()">Clear Console</button>
+        <button onclick="testSceneCreation()">Test Scene Creation</button>
+        <button onclick="startGame()">Start Game</button>
+        <div id="console-output">
+            <pre id="console-log"></pre>
+        </div>
+    </div>
+
+    <script>
+        let consoleLog = document.getElementById('console-log');
+        let originalConsole = {
+            log: console.log,
+            warn: console.warn,
+            error: console.error
+        };
+
+        function addToConsole(type, message) {
+            const timestamp = new Date().toLocaleTimeString();
+            consoleLog.textContent += `[${timestamp}] ${type.toUpperCase()}: ${message}\n`;
+            consoleLog.parentElement.scrollTop = consoleLog.parentElement.scrollHeight;
+        }
+
+        // Override console methods
+        console.log = function(...args) {
+            originalConsole.log.apply(console, args);
+            addToConsole('log', args.join(' '));
+        };
+        console.warn = function(...args) {
+            originalConsole.warn.apply(console, args);
+            addToConsole('warn', args.join(' '));
+        };
+        console.error = function(...args) {
+            originalConsole.error.apply(console, args);
+            addToConsole('error', args.join(' '));
+        };
+
+        function clearConsole() {
+            consoleLog.textContent = '';
+        }
+
+        async function checkSystemStatus() {
+            const status = document.getElementById('system-status');
+            let statusText = '';
+            
+            statusText += `THREE.js: ${typeof THREE !== 'undefined' ? '✅ Loaded' : '❌ Missing'}\n`;
+            statusText += `Canvas: ${document.getElementById('gameCanvas') ? '✅ Found' : '❌ Missing'}\n`;
+            statusText += `WebGL: ${checkWebGL() ? '✅ Supported' : '❌ Not Supported'}\n`;
+            
+            status.innerHTML = `<pre>${statusText}</pre>`;
+        }
+
+        function checkWebGL() {
+            try {
+                const canvas = document.createElement('canvas');
+                return !!(window.WebGLRenderingContext && 
+                         (canvas.getContext('webgl') || canvas.getContext('experimental-webgl')));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        async function checkModuleStatus() {
+            const status = document.getElementById('module-status');
+            let statusText = '';
+            
+            const modules = [
+                'constants', 'lighting', 'skybox', 'terrain', 'water', 'grass', 'biomes', 'scene-core'
+            ];
+            
+            for (const module of modules) {
+                try {
+                    await import(`./js/modules/${module}.js`);
+                    statusText += `${module}: ✅ Loaded\n`;
+                } catch (error) {
+                    statusText += `${module}: ❌ Error - ${error.message}\n`;
+                }
+            }
+            
+            status.innerHTML = `<pre>${statusText}</pre>`;
+        }
+
+        async function checkSceneStatus() {
+            const status = document.getElementById('scene-status');
+            let statusText = '';
+            
+            statusText += `window.scene: ${typeof window.scene !== 'undefined' ? '✅ Exists' : '❌ Missing'}\n`;
+            statusText += `window.camera: ${typeof window.camera !== 'undefined' ? '✅ Exists' : '❌ Missing'}\n`;
+            statusText += `window.renderer: ${typeof window.renderer !== 'undefined' ? '✅ Exists' : '❌ Missing'}\n`;
+            
+            if (typeof window.scene !== 'undefined') {
+                statusText += `Scene children: ${window.scene.children.length}\n`;
+            }
+            
+            status.innerHTML = `<pre>${statusText}</pre>`;
+        }
+
+        async function checkGameState() {
+            const status = document.getElementById('game-state');
+            let statusText = '';
+            
+            statusText += `gameState exists: ${typeof gameState !== 'undefined' ? '✅ Yes' : '❌ No'}\n`;
+            
+            if (typeof gameState !== 'undefined') {
+                statusText += `isPlaying: ${gameState.isPlaying ? '✅ True' : '❌ False'}\n`;
+                statusText += `isPaused: ${gameState.isPaused ? '⚠️ True' : '✅ False'}\n`;
+                statusText += `gameStarted: ${gameState.gameStarted ? '✅ True' : '❌ False'}\n`;
+            }
+            
+            status.innerHTML = `<pre>${statusText}</pre>`;
+        }
+
+        function testSceneCreation() {
+            console.log('🧪 Testing scene creation...');
+            
+            if (typeof createScene === 'function') {
+                try {
+                    createScene();
+                    console.log('✅ createScene() called successfully');
+                } catch (error) {
+                    console.error('❌ createScene() failed:', error);
+                }
+            } else {
+                console.error('❌ createScene function not found');
+            }
+        }
+
+        function startGame() {
+            console.log('🎮 Starting game...');
+            
+            if (typeof startGame === 'function') {
+                try {
+                    window.startGame();
+                    console.log('✅ startGame() called successfully');
+                } catch (error) {
+                    console.error('❌ startGame() failed:', error);
+                }
+            } else {
+                console.error('❌ startGame function not found');
+            }
+        }
+
+        // Initialize status checks
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                checkSystemStatus();
+                checkModuleStatus();
+                checkSceneStatus();
+                checkGameState();
+            }, 1000);
+        });
+
+        // Refresh status every 5 seconds
+        setInterval(() => {
+            checkSceneStatus();
+            checkGameState();
+        }, 5000);
+    </script>
+
+    <!-- Load the game scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="module" src="/js/gameState.js"></script>
+    <script type="module" src="/js/scene.js"></script>
+    <script type="module" src="/js/main.js"></script>
+</body>
+</html>

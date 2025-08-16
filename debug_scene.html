@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scene Debug Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #222;
+            color: #fff;
+        }
+        .status {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+        }
+        .success {
+            background: #2d5a2d;
+        }
+        .error {
+            background: #5a2d2d;
+        }
+        canvas {
+            border: 2px solid #00ff00;
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+    <h1>Island Survival - Scene Debug Test</h1>
+    <div id="results"></div>
+    <div id="canvasContainer">
+        <h3>Canvas Status:</h3>
+        <div id="canvasStatus">No canvas found</div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Initialize minimal gameState
+        window.gameState = {
+            player: { height: 2 },
+            world: { islandRadius: 20 },
+            time: { current: 0.5 }
+        };
+        
+        const results = document.getElementById('results');
+        const canvasStatus = document.getElementById('canvasStatus');
+        
+        function addResult(message, isSuccess = true) {
+            const div = document.createElement('div');
+            div.className = `status ${isSuccess ? 'success' : 'error'}`;
+            div.textContent = message;
+            results.appendChild(div);
+        }
+        
+        function checkCanvas() {
+            const canvases = document.querySelectorAll('canvas');
+            canvasStatus.innerHTML = `Found ${canvases.length} canvas elements`;
+            
+            canvases.forEach((canvas, index) => {
+                const div = document.createElement('div');
+                div.innerHTML = `Canvas ${index + 1}: ${canvas.width}x${canvas.height}, z-index: ${getComputedStyle(canvas).zIndex}`;
+                canvasStatus.appendChild(div);
+                
+                // Move canvas to container for visibility
+                if (canvas.parentNode === document.body) {
+                    const container = document.getElementById('canvasContainer');
+                    container.appendChild(canvas);
+                    addResult(`Canvas ${index + 1} moved to visible container`);
+                }
+            });
+        }
+        
+        async function testScene() {
+            try {
+                addResult('Starting scene test...');
+                
+                // Load scene.js to trigger module loading
+                const scriptTag = document.createElement('script');
+                scriptTag.type = 'module';
+                scriptTag.src = './js/scene.js';
+                document.head.appendChild(scriptTag);
+                
+                // Wait for modules to load
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                
+                if (window.initScene) {
+                    addResult('✅ initScene function available');
+                    
+                    // Initialize the scene
+                    await window.initScene();
+                    addResult('✅ Scene initialized');
+                    
+                    // Check for canvas
+                    setTimeout(checkCanvas, 1000);
+                    
+                    // Try to render
+                    if (window.render) {
+                        window.render();
+                        addResult('✅ Render function called');
+                    } else {
+                        addResult('❌ Render function not available', false);
+                    }
+                    
+                } else {
+                    addResult('❌ initScene function not available', false);
+                }
+                
+            } catch (error) {
+                addResult(`❌ Test failed: ${error.message}`, false);
+                console.error('Test error:', error);
+            }
+        }
+        
+        // Start tests
+        testScene();
+        
+        // Check for canvas periodically
+        setInterval(checkCanvas, 3000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Island Game Scene Test</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #222; }
+        canvas { display: block; }
+        #console {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 400px;
+            max-height: 300px;
+            color: white;
+            font-family: monospace;
+            font-size: 12px;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 100;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        #controls {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+        }
+        button {
+            display: block;
+            margin: 5px 0;
+            padding: 8px 12px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover { background: #005a9e; }
+    </style>
+</head>
+<body>
+    <div id="console"></div>
+    <div id="controls">
+        <button onclick="clearConsole()">Clear Log</button>
+        <button onclick="testModules()">Test Modules</button>
+        <button onclick="testSceneInit()">Test Scene Init</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="module" src="/textures/tree_textures.js"></script>
+    <script type="module" src="/js/gameState.js"></script>
+    <script type="module" src="/js/player.js"></script>
+    <script type="module" src="/js/resources.js"></script>
+    <script type="module" src="/js/weather.js"></script>
+    <script type="module" src="/js/events.js"></script>
+    <script type="module" src="/js/ui.js"></script>
+    
+    <script>
+        const consoleDiv = document.getElementById('console');
+        let logContent = '';
+        
+        function addLog(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            logContent += `[${timestamp}] ${message}\n`;
+            consoleDiv.textContent = logContent;
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function clearConsole() {
+            logContent = '';
+            consoleDiv.textContent = '';
+        }
+        
+        // Override console methods to capture output
+        const originalConsole = {
+            log: console.log,
+            warn: console.warn,
+            error: console.error
+        };
+        
+        console.log = function(...args) {
+            originalConsole.log.apply(console, args);
+            addLog('LOG: ' + args.join(' '));
+        };
+        
+        console.warn = function(...args) {
+            originalConsole.warn.apply(console, args);
+            addLog('WARN: ' + args.join(' '));
+        };
+        
+        console.error = function(...args) {
+            originalConsole.error.apply(console, args);
+            addLog('ERROR: ' + args.join(' '));
+        };
+        
+        addLog('🚀 Starting Island Game Scene Test');
+        
+        async function testModules() {
+            addLog('📦 Testing module loading...');
+            
+            try {
+                const modules = [
+                    'constants', 'lighting', 'skybox', 'terrain', 'water', 'grass', 'biomes', 'scene-core'
+                ];
+                
+                for (const module of modules) {
+                    try {
+                        await import(`./js/modules/${module}.js`);
+                        addLog(`✅ ${module}.js loaded`);
+                    } catch (error) {
+                        addLog(`❌ ${module}.js failed: ${error.message}`);
+                    }
+                }
+                
+                addLog('📦 Module loading test complete');
+            } catch (error) {
+                addLog(`❌ Module test error: ${error.message}`);
+            }
+        }
+        
+        async function testSceneInit() {
+            addLog('🎬 Testing scene initialization...');
+            
+            try {
+                // Import scene module
+                addLog('📥 Importing scene.js...');
+                await import('./js/scene.js');
+                
+                // Wait for initialization
+                addLog('⏳ Waiting for scene modules to load...');
+                let attempts = 0;
+                while (!window.initScene && attempts < 50) {
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    attempts++;
+                }
+                
+                if (!window.initScene) {
+                    addLog('❌ initScene function not available after 5 seconds');
+                    return;
+                }
+                
+                addLog('✅ initScene function available');
+                
+                // Initialize scene
+                addLog('🏗️ Calling initScene()...');
+                await window.initScene();
+                
+                // Check results
+                addLog('🔍 Checking scene objects...');
+                addLog(`Scene: ${window.scene ? '✅' : '❌'}`);
+                addLog(`Camera: ${window.camera ? '✅' : '❌'}`);
+                addLog(`Renderer: ${window.renderer ? '✅' : '❌'}`);
+                
+                if (window.scene) {
+                    addLog(`Scene children: ${window.scene.children.length}`);
+                    window.scene.children.forEach((child, i) => {
+                        addLog(`  ${i}: ${child.type} ${child.name || '(unnamed)'}`);
+                    });
+                }
+                
+                // Test render
+                if (window.render) {
+                    addLog('🎬 Testing render function...');
+                    window.render();
+                    addLog('✅ Render function called');
+                } else {
+                    addLog('❌ Render function not available');
+                }
+                
+                addLog('🎬 Scene initialization test complete');
+                
+            } catch (error) {
+                addLog(`❌ Scene init error: ${error.message}`);
+                addLog(`Stack: ${error.stack}`);
+            }
+        }
+        
+        // Auto-run tests when page loads
+        window.addEventListener('load', () => {
+            addLog('📄 Page loaded, starting tests...');
+            setTimeout(async () => {
+                await testModules();
+                setTimeout(testSceneInit, 1000);
+            }, 500);
+        });
+    </script>
+</body>
+</html>

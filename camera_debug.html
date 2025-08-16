@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Debug Test</title>
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: monospace; }
+        #controls {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            z-index: 100;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 5px;
+        }
+        button {
+            display: block;
+            margin: 5px 0;
+            padding: 8px;
+            background: #007acc;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        button:hover { background: #005a9e; }
+        #info {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            z-index: 100;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 300px;
+        }
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <button onclick="testCameraPositions()">Test Camera Positions</button>
+        <button onclick="addMoreObjects()">Add More Objects</button>
+        <button onclick="logSceneInfo()">Log Scene Info</button>
+        <button onclick="resetCamera()">Reset Camera</button>
+    </div>
+    <div id="info">Camera Debug Test - Loading...</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        let scene, camera, renderer;
+        let testObjects = [];
+        
+        const info = document.getElementById('info');
+        
+        function log(message) {
+            info.innerHTML += '<br>' + message;
+            console.log(message);
+        }
+        
+        function init() {
+            // Create scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB); // Sky blue like the game
+            
+            // Create camera 
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 2, 5); // Similar to game initial position
+            
+            // Create renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.body.appendChild(renderer.domElement);
+            
+            // Add basic objects similar to the game
+            addBasicObjects();
+            
+            // Start render loop
+            animate();
+            
+            log('Scene initialized');
+            log(`Camera at: (${camera.position.x}, ${camera.position.y}, ${camera.position.z})`);
+            log(`Scene children: ${scene.children.length}`);
+        }
+        
+        function addBasicObjects() {
+            // Test cube (like in scene-core.js)
+            const testGeometry = new THREE.BoxGeometry(1, 1, 1);
+            const testMaterial = new THREE.MeshLambertMaterial({ color: 0x00ff00 });
+            const testCube = new THREE.Mesh(testGeometry, testMaterial);
+            testCube.position.set(2, 2, -2);
+            scene.add(testCube);
+            testObjects.push({ name: 'Test Cube', obj: testCube });
+            
+            // Ground plane
+            const planeGeometry = new THREE.PlaneGeometry(50, 50);
+            const planeMaterial = new THREE.MeshLambertMaterial({ color: 0x228B22 });
+            const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.y = -1;
+            scene.add(plane);
+            testObjects.push({ name: 'Ground Plane', obj: plane });
+            
+            // Lighting similar to game
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(-1, 1, 1);
+            scene.add(directionalLight);
+            
+            // Camera target indicator
+            const targetGeometry = new THREE.SphereGeometry(0.1);
+            const targetMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000 });
+            const target = new THREE.Mesh(targetGeometry, targetMaterial);
+            target.position.set(0, 0, 0);
+            scene.add(target);
+            testObjects.push({ name: 'Camera Target', obj: target });
+            
+            log('Basic objects added');
+        }
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Rotate test cube
+            if (testObjects[0]) {
+                testObjects[0].obj.rotation.x += 0.01;
+                testObjects[0].obj.rotation.y += 0.01;
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        function testCameraPositions() {
+            const positions = [
+                { x: 0, y: 5, z: 10, desc: 'Default back view' },
+                { x: 10, y: 5, z: 0, desc: 'Side view' },
+                { x: 0, y: 10, z: 0, desc: 'Top-down view' },
+                { x: -5, y: 3, z: 5, desc: 'Angled view' },
+                { x: 0, y: 2, z: 5, desc: 'Game default position' }
+            ];
+            
+            let index = 0;
+            const interval = setInterval(() => {
+                if (index < positions.length) {
+                    const pos = positions[index];
+                    camera.position.set(pos.x, pos.y, pos.z);
+                    camera.lookAt(0, 0, 0);
+                    log(`Camera moved to: ${pos.desc} (${pos.x}, ${pos.y}, ${pos.z})`);
+                    index++;
+                } else {
+                    clearInterval(interval);
+                    log('Camera position test completed');
+                }
+            }, 2000);
+        }
+        
+        function addMoreObjects() {
+            // Add objects at various positions to help debug camera view
+            const colors = [0xff0000, 0x0000ff, 0xffff00, 0xff00ff];
+            const positions = [
+                { x: -5, y: 1, z: 0 },
+                { x: 5, y: 1, z: 0 },
+                { x: 0, y: 1, z: -5 },
+                { x: 0, y: 5, z: 0 }
+            ];
+            
+            positions.forEach((pos, i) => {
+                const geometry = new THREE.SphereGeometry(0.5);
+                const material = new THREE.MeshLambertMaterial({ color: colors[i] });
+                const sphere = new THREE.Mesh(geometry, material);
+                sphere.position.set(pos.x, pos.y, pos.z);
+                scene.add(sphere);
+                testObjects.push({ name: `Debug Sphere ${i}`, obj: sphere });
+            });
+            
+            log('Additional debug objects added');
+        }
+        
+        function logSceneInfo() {
+            log('=== Scene Debug Info ===');
+            log(`Scene children: ${scene.children.length}`);
+            log(`Camera position: (${camera.position.x}, ${camera.position.y}, ${camera.position.z})`);
+            log(`Camera rotation: (${camera.rotation.x}, ${camera.rotation.y}, ${camera.rotation.z})`);
+            log(`Renderer size: ${renderer.domElement.width}x${renderer.domElement.height}`);
+            log(`Background color: ${scene.background.getHexString()}`);
+            
+            scene.children.forEach((child, i) => {
+                log(`Child ${i}: ${child.type} at (${child.position.x}, ${child.position.y}, ${child.position.z})`);
+            });
+        }
+        
+        function resetCamera() {
+            camera.position.set(0, 2, 5);
+            camera.lookAt(0, 0, 0);
+            log('Camera reset to default position');
+        }
+        
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        
+        // Initialize when page loads
+        window.addEventListener('load', init);
+        
+    </script>
+</body>
+</html>

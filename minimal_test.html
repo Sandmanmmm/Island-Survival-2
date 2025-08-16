@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimal Game Test</title>
+    <style>
+        body { margin: 0; background: #000; color: #fff; font-family: Arial, sans-serif; }
+        canvas { display: block; }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 100;
+            background: rgba(0,0,0,0.8);
+            padding: 10px;
+            border-radius: 5px;
+            max-width: 400px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .error { color: #ff4444; }
+        .success { color: #44ff44; }
+        .warning { color: #ffff44; }
+    </style>
+</head>
+<body>
+    <div id="info">Starting minimal game test...</div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script type="module">
+        const info = document.getElementById('info');
+        
+        function log(msg, type = '') {
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type ? ` class="${type}"` : '';
+            info.innerHTML += `<div${className}>[${timestamp}] ${msg}</div>`;
+            console.log(msg);
+        }
+        
+        // Step 1: Test basic gameState loading
+        log('Step 1: Loading gameState...');
+        try {
+            const gameStateModule = await import('./js/gameState.js');
+            log('✅ gameState.js loaded successfully', 'success');
+            
+            if (window.gameState) {
+                log('✅ window.gameState is available', 'success');
+                log(`Player height: ${window.gameState.player.height}`);
+                log(`World radius: ${window.gameState.world.islandRadius}`);
+            } else {
+                log('❌ window.gameState not found', 'error');
+            }
+        } catch (error) {
+            log(`❌ gameState loading failed: ${error.message}`, 'error');
+        }
+        
+        // Step 2: Create minimal THREE.js scene
+        log('Step 2: Creating basic THREE.js scene...');
+        try {
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x87CEEB);
+            
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 10, 10);
+            
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            document.body.appendChild(renderer.domElement);
+            
+            // Add some basic objects
+            const geometry = new THREE.BoxGeometry(2, 2, 2);
+            const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+            const cube = new THREE.Mesh(geometry, material);
+            cube.position.set(0, 1, 0);
+            scene.add(cube);
+            
+            // Add basic plane for ground
+            const planeGeometry = new THREE.PlaneGeometry(100, 100);
+            const planeMaterial = new THREE.MeshBasicMaterial({ color: 0x228B22 });
+            const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+            plane.rotation.x = -Math.PI / 2;
+            scene.add(plane);
+            
+            // Add basic lighting
+            const ambientLight = new THREE.AmbientLight(0x404040, 0.6);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(-1, 1, 1);
+            scene.add(directionalLight);
+            
+            camera.lookAt(0, 0, 0);
+            renderer.render(scene, camera);
+            
+            log('✅ Basic scene created and rendered', 'success');
+            log(`Scene has ${scene.children.length} objects`);
+            
+            // Make globals available for testing
+            window.testScene = scene;
+            window.testCamera = camera;
+            window.testRenderer = renderer;
+            
+        } catch (error) {
+            log(`❌ Basic scene creation failed: ${error.message}`, 'error');
+        }
+        
+        // Step 3: Test loading one module at a time
+        log('Step 3: Testing individual modules...');
+        
+        const modules = ['constants', 'lighting', 'skybox'];  // Start with simple ones
+        
+        for (const moduleName of modules) {
+            try {
+                log(`Loading ${moduleName}.js...`);
+                await import(`./js/modules/${moduleName}.js`);
+                log(`✅ ${moduleName}.js loaded`, 'success');
+            } catch (error) {
+                log(`❌ ${moduleName}.js failed: ${error.message}`, 'error');
+                break;  // Stop at first failure
+            }
+        }
+        
+        // Step 4: Test the complex modules
+        log('Step 4: Testing complex modules...');
+        
+        const complexModules = ['terrain', 'water', 'grass', 'biomes', 'scene-core'];
+        
+        for (const moduleName of complexModules) {
+            try {
+                log(`Loading ${moduleName}.js...`);
+                await import(`./js/modules/${moduleName}.js`);
+                log(`✅ ${moduleName}.js loaded`, 'success');
+            } catch (error) {
+                log(`❌ ${moduleName}.js failed: ${error.message}`, 'error');
+                log(`Stack: ${error.stack}`, 'error');
+                break;  // Stop at first failure
+            }
+        }
+        
+        log('✅ Test completed. Check results above.');
+        
+    </script>
+</body>
+</html>

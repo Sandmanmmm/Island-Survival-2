@@ -1,0 +1,9 @@
+// Scene Modules - Main exports for the modularized scene system
+export * from './constants.js';
+export * from './lighting.js';
+export * from './skybox.js';
+export * from './terrain.js';
+export * from './water.js';
+export * from './grass.js';
+export * from './biomes.js';
+export * from './scene-core.js';
